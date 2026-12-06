@@ -51,5 +51,33 @@ tests/test_sort.out: tests/test_sort.c src/sort.c src/sort.h
 	$(CC) $(CFLAGS) -Isrc -o $@ tests/test_sort.c src/sort.c
 
 clean:
-	rm -f src/*.out tests/*.out
+	rm -f src/*.out tests/*.out routing/*.out
 	rm -rf src/__pycache__ tests/__pycache__
+
+.PHONY: route-test route-demo experiment graphs
+test: route-test
+routing/bench.out: routing/bench.c routing/route.c routing/route.h
+	$(CC) $(CFLAGS) -Irouting -o $@ routing/bench.c routing/route.c
+
+tests/test_route.out: tests/test_route.c routing/route.c routing/route.h
+	$(CC) $(CFLAGS) -Irouting -o $@ tests/test_route.c routing/route.c
+
+route-test: tests/test_route.out
+	@./tests/test_route.out
+
+route-demo: routing/bench.out
+	@./routing/bench.out --demo < experiments/demo.txt
+
+experiment: routing/bench.out route-test
+	python3 experiments/run.py
+	$(MAKE) graphs
+
+graphs:
+	python3 experiments/graphs.py
+
+.PHONY: figures-png
+figures-png: graphs
+	@mkdir -p results/figures/png
+	@for plot in results/figures/*.svg; do \
+	  inkscape --export-width=1590 --export-filename="results/figures/png/$$(basename "$${plot%.svg}").png" "$$plot" || exit 1; \
+	done
