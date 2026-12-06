@@ -1,209 +1,57 @@
-# algorithm-env
+# 대중교통 시간표에서 가장 일찍 도착하는 경로 찾기
 
-2026-2 **고급알고리즘**(SIT2001-01)의 **실습 환경 template**입니다.
-컴파일러와 Python이 들어 있는 컨테이너, `src`/`tests` 뼈대, 그리고 그것이
-실제로 도는지 보여 주는 정렬 예제 하나가 들어 있습니다.
+고급알고리즘 개인프로젝트. C17로 작성한 DFS 완전탐색, Bellman–Ford형 반복 완화, Connection Scan Algorithm(CSA)을 같은 합성 버스·지하철 시간표와 질의에서 실행한다. 입력과 실행별 원본 측정값을 함께 제공한다.
 
-- 강의 자료: [lec-algorithm.github.io/lecture](https://lec-algorithm.github.io/lecture/)
-- 강의 예제 코드: [lec-algorithm/algorithm-code](https://github.com/lec-algorithm/algorithm-code)
-- 시각화 자료: [lec-algorithm/algorithm-viz](https://github.com/lec-algorithm/algorithm-viz)
+[알고리즘 소스](routing/route.c) · [실험 그래프 PNG](results/figures/png) · [벡터 그래프 SVG](results/figures) · [집계표](results/summary.csv) · [실험 환경](results/environment.txt)
 
-## 언제 쓰나
+## 실행과 캡처
 
-이 저장소는 **새 저장소의 출발점**입니다. 상단의 **Use this template**을 눌러
-자기 계정에 사본을 만들고 거기서 작업하세요.
-
-- **과제**를 낼 때
-- **개인프로젝트**를 시작할 때 (수업계획서상 GitHub 저장소 제출이 필수입니다)
-- 알고리즘 코드를 돌려 볼 환경이 필요할 때
-
-수업에서 다루는 예제 코드는 여기가 아니라 `algorithm-code`에 있습니다.
-그쪽은 매주 새 주제가 추가되므로, 복사하지 말고 저장소에서 바로 Codespace를
-만들거나 클론해서 `git pull`로 받으세요.
-
-## 준비물
-
-**GitHub 계정 하나면 됩니다.** 로컬에서 돌리려면 Git과 Docker가 필요합니다.
-컴파일러와 Python은 컨테이너 이미지 안에 들어 있어 따로 설치하지 않습니다.
-
-## 시작하기 (권장): Codespaces
-
-1. 이 저장소 상단의 **Use this template** → **Create a new repository**
-2. 저장소 이름을 정합니다 (예: `algorithms-hw1`, `my-algorithm-project`)
-3. 만들어진 **내 저장소**에서 **Code** → **Codespaces** 탭
-4. **Create codespace on main**
-
-잠시 기다리면 브라우저에 VS Code가 뜹니다. **그 터미널이 곧 컨테이너 안**이므로
-바로 아래 [돌려보기](#돌려보기)로 넘어가면 됩니다.
-
-## 로컬에서 하기
-
-위와 같이 **내 저장소를 먼저 만든 뒤** 그것을 클론합니다.
+저장소를 GitHub Codespaces로 열고 루트 터미널에서 실행한다. Linux, C17 컴파일러, Make, Python 3.8 이상을 사용한다. 기본 실험과 SVG 생성에는 외부 패키지가 필요 없다.
 
 ```sh
-git clone https://github.com/<본인 계정>/<내 저장소>.git
-cd <내 저장소>
-docker compose up -d
-docker compose exec lab bash
+make test          # 수업 예제, 경로 복원·경계 조건, 생성기 검사
+make route-demo    # 08:00 출발 예시. 세 알고리즘의 환승 경로와 검사 횟수 출력
+make experiment    # 데이터 생성 → C 벤치마크 → CSV 집계 → SVG 재생성
+make graphs        # 이미 저장된 원자료로 집계와 SVG만 재생성
 ```
 
-처음 한 번은 이미지를 받느라 몇 분 걸립니다. 이후에는 몇 초면 뜹니다.
-**이후 모든 `docker compose` 명령은 이 폴더에서 칩니다.**
+`make experiment`는 `results/`의 해당 실험 데이터를 새 측정값으로 교체한다. PNG는 저장소에서 바로 내려받을 수 있다. PNG도 새 측정값으로 내보내려면 Inkscape가 설치된 환경에서 `make figures-png`를 실행한다.
 
-VS Code를 쓴다면 Dev Containers 확장의 **Reopen in Container**를 골라도
-됩니다. Codespaces와 같은 설정을 씁니다.
+| 캡처할 내용 | 파일 또는 명령 |
+|---|---|
+| DFS 재귀 호출과 백트래킹 | [route.c의 enumerate](routing/route.c#L65) |
+| Bellman–Ford형과 CSA의 순회·완화 및 경로 복원 | [route.c의 search](routing/route.c#L93) |
+| CSA의 안정 병합 정렬과 DFS 인접 인덱스 | [route.c의 전처리](routing/route.c#L14) |
+| 실행 화면 | `make route-demo` |
+| 규모, 검사 횟수, DFS 완주율 | [시간·검사](results/figures/01-scale.svg) · [완주율](results/figures/01-completion.svg) · [CSA 전처리](results/figures/01-preprocessing.svg) |
+| 규모 변수 분리 | [정류장 고정](results/figures/01-fixed-stops.svg) · [기록 수 고정](results/figures/01-fixed-rides.svg) |
+| 경로 선택지와 입력 순서 | [분기](results/figures/02-branch.svg) · [입력 순서](results/figures/03-order.svg) |
+| 반복 질의와 연속 탑승 | [반복 질의](results/figures/04-repeat.svg) · [탑승 구간 확장](results/figures/05-through.svg) · [도달 가능성](results/figures/05-reachability.svg) |
+| 배차 간격 5·15·30분 | [배차 비교](results/figures/06-headway.svg) |
 
-## 돌려보기
+## 입력과 측정 조건
 
-컨테이너 안에서 `make` 한 단어면 됩니다.
+- 입력 한 줄은 `from, to, dep, arr, trip, mode`다. 시각은 자정부터 누적 분, 교통수단은 0 또는 1이다. 최초 승차는 검색 시작시각부터, 이후 승차는 직전 도착 3분 후부터 가능하다. 대기 시간은 자유다. 기본 모델은 각 구간을 독립 승차로 처리한다. 확장 모델만 동일 차량의 승하차 정류장 조합을 하나의 직접 탑승으로 추가한다.
+- DFS는 정류장 단순 경로를 열거한다. 양의 이동시간과 무제한 대기를 허용하므로 같은 정류장에 돌아오는 경로는 최적 도착시각을 개선하지 못한다. BF는 최대 V−1회 전체 순회하고 변화가 없으면 멈춘다. CSA는 출발순 인덱스를 안정 병합 정렬해 한 번 스캔한다.
+- 시드는 7, 17, 27이다. 기본 질의는 서로 다른 정류장 쌍 10개 × 08:00·13:00·18:00이다. 분기 실험은 유효 경로 수를 정확히 셀 수 있도록 5구간을 모두 통과하는 동일 질의 하나를 사용한다. 반복 질의 실험은 시드마다 만든 1,000개 요청의 앞 1·10·100·1,000개를 비교한다. 상세 생성 조건은 [inputs.py](experiments/inputs.py)에 있다.
+- 복합 규모 실험은 (정류장, 운행기록)=(8,40), (12,80), (30,500), (60,2000), (120,8000)이다. 각 OD 쌍에 늦은 직행을 하나 넣어 도달을 보장한다. 입력 순서 실험은 같은 기록을 재배열한다. 배차 실험은 동일 노선과 운행 시간대를 쓰므로 배차 간격에 따라 기록 수도 변한다.
+- 조건마다 50회 반복하며 질의와 반복에 따라 세 알고리즘의 실행 순서를 회전한다. 동일 프로세스의 단조 시계로 질의 초기화, 계수, 탐색, 경로 복원까지 잰다. 경로 검증·입출력·데이터 생성·인덱스 준비는 질의시간 밖이다. 전처리 시간에는 정렬용 인덱스나 인접 인덱스 생성이 포함된다. BF 전처리 비용은 0이다. 별도 워밍업은 없으며, 작은 입력의 시간에는 시계 호출 비용과 실행 환경의 변동이 반영된다.
+- DFS는 질의당 **운행기록 검사 12,000회**를 상한으로 삼았다. `capped=1`이면 반환값은 탐색한 범위의 후보이고 최적해 검증에서 제외한다. 모든 반환 경로는 상한 여부와 관계없이 실제 기록의 정류장·시각·환승 조건을 다시 검사한다. 완주 시 BF·CSA와 도착시각이 일치해야 실행이 계속된다.
+- 보조 메모리는 별도로 계측하지 않았다. 측정 기준은 시간, 검사·갱신 횟수, 경로 수, 완주율이다.
 
-- 실행
+## 결과 파일 읽기
 
-```sh
-make run
-```
+| 파일 | 내용 |
+|---|---|
+| [rides.csv.gz](results/rides.csv.gz) · [queries.csv.gz](results/queries.csv.gz) | 실험에 실제 입력한 시드별 운행기록과 질의. CSV의 ID는 0부터 시작한다. |
+| [measurements.csv.gz](results/measurements.csv.gz) | 조건·시드·반복·질의·알고리즘별 원본. 시간 단위 ns. `arrival=-1`은 경로를 찾지 못했다는 뜻이다. 최적성은 `capped`와 함께 판정한다. |
+| [datasets.csv](results/datasets.csv) | V, M, Q, 생성기 소요시간. 구간 확장 실험의 `representation_ns`는 원본 차량 운행에서 해당 기록 배열을 만드는 1회 실측값이다. |
+| [summary.csv](results/summary.csv) | 검색시간 중앙값·최솟값·최댓값. 검사, 호출, 완성 경로, 순회, 갱신 횟수는 시드·질의별 결정적 값의 중앙값이다. DFS의 시간·계수에 중단된 시도도 포함한다. |
+| [repeated.csv](results/repeated.csv) | Q별 전처리 1회 + 앞 Q개 검색시간의 합, 질의시간의 평균·중앙값. 각 지표는 시드·반복 조합 150개의 중앙값이다. |
+| [through_pairs.csv](results/through_pairs.csv) | 인접·직접 탑승 모델에서 동일 질의의 최소 도착시각과 변화 분류. 새로 도달한 경우와 양쪽에서 모두 도달한 경우를 구분한다. |
 
-- 결과
+`prep_ns`와 `sort_comparisons`는 같은 조건·시드·반복·알고리즘에 대해 한 번 측정되며 편의상 각 질의 행에 반복 기록한다. 합산할 때는 한 번만 더한다. `checks`는 후보 기록을 읽어 검사한 횟수, `calls/paths`는 DFS 호출/목적지 도달 횟수, `passes`는 BF·CSA의 전체 순회 횟수다. `updates`는 DFS의 목적지 최선값 개선, BF·CSA의 정류장 도착시각 개선 횟수다.
 
-```console
-sorted: 1 2 3 4 5 6 7 8 9 10
-sorted: 1 2 3 4 5 6 7 8 9 10
-```
+## 출처와 AI 사용 기록
 
-C와 Python 두 구현이 같은 결과를 냅니다.
-
-## 테스트
-
-- 실행
-
-```sh
-make test
-```
-
-- 결과
-
-```console
-ok    섞인 배열
-ok    이미 정렬된 배열
-ok    역순 배열
-ok    중복이 있는 배열
-ok    원소 하나
-ok    빈 배열
-
-6 checks, 0 failures
-...
-Ran 7 tests in 0.001s
-
-OK
-```
-
-테스트가 하나라도 실패하면 `make`가 0이 아닌 코드로 끝납니다. 과제를 내기
-전에 이 명령이 통과하는지 확인하세요.
-
-| 명령 | 하는 일 |
-| --- | --- |
-| `make run` | 예제 실행 (C · Python) |
-| `make test` | 유닛 테스트 (C · Python) |
-| `make run-c` · `make run-py` | 한쪽만 실행 |
-| `make test-c` · `make test-py` | 한쪽만 테스트 |
-| `make debug` | 디버그 심볼을 넣어 빌드 |
-| `make clean` | 빌드 산출물 정리 |
-
-## VS Code에서 실행·디버그
-
-Codespaces나 Dev Containers로 열었다면 편집기에서 바로 됩니다.
-
-| 하고 싶은 것 | 방법 |
-| --- | --- |
-| 파일 하나 실행 | 편집기 오른쪽 위 **▶ 버튼** (Code Runner) |
-| 전체 실행 | `Cmd/Ctrl + Shift + B` (기본 빌드 작업이 `make run`) |
-| 테스트 | 명령 팔레트 → **Tasks: Run Test Task** |
-| C 디버그 | `F5` → **C 디버그 (현재 파일)** |
-| Python 디버그 | `F5` → **Python 디버그 (현재 파일)** |
-
-`F5`를 누르면 빌드가 먼저 돌아 심볼이 있는 바이너리를 만들고 디버거가
-붙습니다. 중단점을 걸고 변수를 들여다볼 수 있습니다.
-
-### 파일 하나만 실행·디버그하기
-
-**C 디버그 (현재 파일)**은 열려 있는 `.c` 파일을 그대로 디버깅합니다. 폴더가
-늘어나도 구성을 새로 만들 필요가 없습니다.
-
-같은 폴더의 `.c`를 함께 링크하므로, 구현이 옆 파일에 있어도 됩니다. 대신
-**한 폴더에 `main`은 하나만** 두세요.
-
-터미널에서 직접 부를 수도 있습니다.
-
-```sh
-make src/main.debug.out && ./src/main.debug.out
-```
-
-### ▶ 버튼에 대해
-
-편집기 오른쪽 위의 ▶ 버튼은 **Code Runner** 확장이 제공합니다. C든 Python이든
-열려 있는 파일을 그대로 실행합니다.
-
-두 확장이 각각 ▶ 버튼을 내놓으면 헷갈리므로, C/C++ 확장 쪽은 꺼 두었습니다
-(`C_Cpp.debugShortcut`). 그쪽 버튼은 **파일 하나만** 컴파일해서 이런 오류를
-냅니다.
-
-```console
-undefined reference to `bubbleSort'
-collect2: error: ld returned 1 exit status
-```
-
-Code Runner도 기본 설정 그대로면 같은 문제가 나고, Python은 이미지에 없는
-`python`을 찾습니다. 그래서 `.vscode/settings.json`에서 두 가지를 고쳐
-두었습니다.
-
-- C는 `Makefile`의 `%.out` 규칙을 거쳐 **같은 폴더의 `.c`를 함께** 빌드합니다
-- Python은 `python3`로 실행합니다
-- 출력 패널이 아니라 **터미널**에서 돌립니다. 그래야 `scanf`나 `input()`이 멈추지 않습니다
-
-## 저장소 구조
-
-```plaintext
-algorithm-env/
-├── .devcontainer/devcontainer.json  # Codespaces · Dev Containers 설정
-├── compose.yml                      # 실습 컨테이너 (서비스 이름: lab)
-├── Dockerfile                       # gcc · gdb · make · python3 · git
-├── .vscode/                         # 빌드·디버그 설정 (F5, Cmd+Shift+B)
-├── Makefile                         # run · test · debug · clean
-├── src/
-│   ├── sort.h · sort.c              # C 구현
-│   ├── main.c                       # C 실행 예제
-│   ├── sort.py                      # Python 구현
-│   └── main.py                      # Python 실행 예제
-└── tests/
-    ├── test_sort.c                  # C 유닛 테스트 (표준 C만 사용)
-    └── test_sort.py                 # Python 유닛 테스트 (unittest)
-```
-
-## 규약
-
-- **실행 파일은 `*.out`으로 만듭니다.** `.gitignore`가 `*.out`만 걸러내므로,
-  컨테이너에서 컴파일한 Linux 바이너리가 커밋에 섞이지 않습니다.
-- **외부 라이브러리를 쓰지 않습니다.** C는 표준 라이브러리만, Python은 표준
-  모듈만 씁니다. C 테스트도 프레임워크 없이 `assert` 수준으로 직접 씁니다.
-- **C와 Python은 같은 알고리즘을 같은 이름의 함수로 구현합니다.** 언어 차이가
-  알고리즘 차이로 보이지 않게 합니다.
-- 파일명은 각 언어의 관례를 따릅니다. C는 camelCase(`bubbleSort`), Python은
-  snake_case(`bubble_sort`)입니다.
-
-## 자기 코드로 바꾸기
-
-`src`의 버블 정렬은 환경이 도는지 보여 주는 예제일 뿐입니다. 지우고 자기
-코드를 넣으세요. `tests`도 마찬가지입니다. 뼈대(`Makefile`, `src`, `tests`,
-컨테이너 설정)만 남기면 됩니다.
-
-## 변경 기록
-
-버전과 변경 내역은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
-
-## 정리
-
-```sh
-docker compose down
-```
-
-컨테이너를 지워도 코드는 그대로 남습니다.
+수업에서 제공한 [algorithm-env](https://github.com/lec-algorithm/algorithm-env)에서 환경·정렬 예제·기존 테스트를 가져왔다. 본 프로젝트의 C 경로 탐색 구현, 합성 입력 생성기, 검증, 벤치마크, 그래프 코드는 첨부한 중간 발표와 실험 계획에 맞춰 ChatGPT/Codex가 작성하고 실행했다. CSA의 시간순 스캔 원리는 Dibbelt 외의 [Connection Scan Algorithm](https://doi.org/10.1145/3274661)을 참고한 중간 발표를 따랐다. 이 저장소는 독립 탑승기록과 고정 환승시간을 사용하는 단순화 모델이다.

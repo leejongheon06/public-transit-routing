@@ -1,0 +1,6 @@
+OS: Linux-6.18.64-x86_64-with-glibc2.41
+CPU: AMD EPYC 9V74 80-Core Processor
+Python: 3.12.16
+Compiler: cc (Debian 14.2.0-19) 14.2.0
+CFLAGS: -std=c17 -Wall -Wextra -O2
+Clock: CLOCK_MONOTONIC (ns); reps=50; DFS check cap=12000; seeds=(7, 17, 27)
