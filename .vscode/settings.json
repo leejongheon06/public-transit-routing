@@ -13,8 +13,8 @@
   //       기존의 tests 폴더 기준 test_route.out 호출은 일반 %.out 규칙과 충돌한다.
   //  - Python: `python`을 찾는데 이미지에는 `python3`만 있다.
   "code-runner.executorMap": {
-    "c": "cd \"$workspaceRoot\" && target=$(realpath --relative-to=. \"$dir/$fileNameWithoutExt.out\") && make \"$target\" && \"./$target\"",
-    "cpp": "cd \"$workspaceRoot\" && target=$(realpath --relative-to=. \"$dir/$fileNameWithoutExt.out\") && make \"$target\" && \"./$target\"",
+    "c": "cd \"$workspaceRoot\" && target=$(realpath -m --relative-to=. \"$dir/$fileNameWithoutExt.out\") && make \"$target\" && \"./$target\"",
+    "cpp": "cd \"$workspaceRoot\" && target=$(realpath -m --relative-to=. \"$dir/$fileNameWithoutExt.out\") && make \"$target\" && \"./$target\"",
     "python": "cd $dir && python3 -u $fileName"
   },
   // 터미널에서 돌린다. 출력 패널은 입력을 못 받아 scanf·input()이 멈춘다.
