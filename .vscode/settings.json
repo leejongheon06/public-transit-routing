@@ -8,11 +8,13 @@
   //
   // 기본 설정을 그대로 쓰면 두 가지가 깨진다.
   //  - C: `gcc main.c -o main`으로 파일 하나만 컴파일해 링크가 실패한다.
-  //       Makefile의 `%.out` 규칙을 거치게 해 같은 폴더의 .c를 함께 빌드한다.
+  //       워크스페이스 루트에서 경로가 포함된 타깃을 빌드해야 명시 규칙이 적용된다.
+  //       예: tests/test_route.out (routing/route.c, -Irouting 포함).
+  //       기존의 tests 폴더 기준 test_route.out 호출은 일반 %.out 규칙과 충돌한다.
   //  - Python: `python`을 찾는데 이미지에는 `python3`만 있다.
   "code-runner.executorMap": {
-    "c": "cd $dir && make -f $workspaceRoot/Makefile $fileNameWithoutExt.out && ./$fileNameWithoutExt.out",
-    "cpp": "cd $dir && make -f $workspaceRoot/Makefile $fileNameWithoutExt.out && ./$fileNameWithoutExt.out",
+    "c": "cd \"$workspaceRoot\" && target=$(realpath --relative-to=. \"$dir/$fileNameWithoutExt.out\") && make \"$target\" && \"./$target\"",
+    "cpp": "cd \"$workspaceRoot\" && target=$(realpath --relative-to=. \"$dir/$fileNameWithoutExt.out\") && make \"$target\" && \"./$target\"",
     "python": "cd $dir && python3 -u $fileName"
   },
   // 터미널에서 돌린다. 출력 패널은 입력을 못 받아 scanf·input()이 멈춘다.
