@@ -4,30 +4,32 @@
 
 [알고리즘 소스](routing/route.c) · [실험 그래프 PNG](results/figures/png) · [벡터 그래프 SVG](results/figures) · [집계표](results/summary.csv) · [실험 환경](results/environment.txt)
 
-## 실행과 캡처
+## 실행 방법
 
 저장소를 GitHub Codespaces로 열고 루트 터미널에서 실행한다. Linux, C17 컴파일러, Make, Python 3.8 이상을 사용한다. 기본 실험과 SVG 생성에는 외부 패키지가 필요 없다.
 
 ```sh
-make test          # 수업 예제, 경로 복원·경계 조건, 생성기 검사
+make test          # 알고리즘과 입력 생성기의 정확성 테스트
 make route-demo    # 08:00 출발 예시. 세 알고리즘의 환승 경로와 검사 횟수 출력
-make experiment    # 데이터 생성 → C 벤치마크 → CSV 집계 → SVG 재생성
+make experiment    # 입력 생성 → C 벤치마크 → CSV 집계 → SVG 그래프 생성
 make graphs        # 이미 저장된 원자료로 집계와 SVG만 재생성
 ```
 
 `make experiment`는 `results/`의 해당 실험 데이터를 새 측정값으로 교체한다. PNG는 저장소에서 바로 내려받을 수 있다. PNG도 새 측정값으로 내보내려면 Inkscape가 설치된 환경에서 `make figures-png`를 실행한다.
 
-| 캡처할 내용 | 파일 또는 명령 |
-|---|---|
-| DFS 재귀 호출과 백트래킹 | [route.c의 enumerate](routing/route.c#L65) |
-| Bellman–Ford형과 CSA의 순회·완화 및 경로 복원 | [route.c의 search](routing/route.c#L93) |
-| CSA의 안정 병합 정렬과 DFS 인접 인덱스 | [route.c의 전처리](routing/route.c#L14) |
-| 실행 화면 | `make route-demo` |
-| 규모, 검사 횟수, DFS 완주율 | [시간·검사](results/figures/01-scale.svg) · [완주율](results/figures/01-completion.svg) · [CSA 전처리](results/figures/01-preprocessing.svg) |
-| 규모 변수 분리 | [정류장 고정](results/figures/01-fixed-stops.svg) · [기록 수 고정](results/figures/01-fixed-rides.svg) |
-| 경로 선택지와 입력 순서 | [분기](results/figures/02-branch.svg) · [입력 순서](results/figures/03-order.svg) |
-| 반복 질의와 연속 탑승 | [반복 질의](results/figures/04-repeat.svg) · [탑승 구간 확장](results/figures/05-through.svg) · [도달 가능성](results/figures/05-reachability.svg) |
-| 배차 간격 5·15·30분 | [배차 비교](results/figures/06-headway.svg) |
+## 실험 구성
+
+세 알고리즘을 동일한 시간표와 질의에 적용하고, 다음 다섯 조건을 중심으로 성능을 분석한다.
+
+| 실험 | 변화시키는 조건 | 분석 목적 | 그래프 |
+|---|---|---|---|
+| ① 데이터 규모 | 정류장 수와 운행기록 수 | 입력 크기에 따른 탐색·완화·스캔 비용 | [규모별 비교](results/figures/01-scale.svg), [DFS 완주율](results/figures/01-completion.svg) |
+| ② 경로 선택지 | 운행기록 수를 고정하고 유효 경로 수 변화 | 경로 조합 수가 탐색량에 미치는 영향 | [경로 선택지](results/figures/02-branch.svg) |
+| ③ 기록 순서 | 동일 시간표의 오름차순·무작위·내림차순 배치 | 반복 완화와 정렬 비용의 차이 | [입력 순서](results/figures/03-order.svg) |
+| ④ 반복 검색 | 동일 시간표에서 1·10·100·1,000회 질의 | 전처리 비용의 분산과 누적 실행시간 | [반복 검색](results/figures/04-repeat.svg) |
+| ⑤ 연속 탑승 표현 | 인접 구간과 동일 차량의 직접 탑승 구간 | 데이터 표현에 따른 결과·계산 비용 변화 | [성능 비교](results/figures/05-through.svg), [도착 가능성](results/figures/05-reachability.svg) |
+
+규모 실험의 변수 분리 그래프는 [정류장 수 고정](results/figures/01-fixed-stops.svg), [운행기록 수 고정](results/figures/01-fixed-rides.svg)에서 확인할 수 있다. [배차 간격 비교](results/figures/06-headway.svg)는 별도로 구현한 보조 실험이며 핵심 비교 대상 다섯 실험에는 포함하지 않는다.
 
 ## 입력과 측정 조건
 
@@ -54,4 +56,8 @@ make graphs        # 이미 저장된 원자료로 집계와 SVG만 재생성
 
 ## 출처와 AI 사용 기록
 
-수업에서 제공한 [algorithm-env](https://github.com/lec-algorithm/algorithm-env)에서 환경·정렬 예제·기존 테스트를 가져왔다. 본 프로젝트의 C 경로 탐색 구현, 합성 입력 생성기, 검증, 벤치마크, 그래프 코드는 첨부한 중간 발표와 실험 계획에 맞춰 ChatGPT/Codex가 작성하고 실행했다. CSA의 시간순 스캔 원리는 Dibbelt 외의 [Connection Scan Algorithm](https://doi.org/10.1145/3274661)을 참고한 중간 발표를 따랐다. 이 저장소는 독립 탑승기록과 고정 환승시간을 사용하는 단순화 모델이다.
+수업에서 제공한 [algorithm-env](https://github.com/lec-algorithm/algorithm-env)을 개발 환경의 출발점으로 사용하였으며, 기존 정렬 예제와 테스트 파일은 템플릿에 포함된 자료이다. CSA의 시간순 운행기록 탐색 방식은 [Connection Scan Algorithm](https://doi.org/10.1145/3274661)을 참고하였다.
+
+**연구 주제 선정, 비교 알고리즘의 구성, 다섯 가지 핵심 실험의 설계, 공통 환승 규칙과 연속 탑승 표현 방식, 결과에서 검토할 질문은 프로젝트 작성자가 정하였다.** ChatGPT/Codex는 이 설계를 바탕으로 C언어 경로 탐색 코드, 합성 시간표 생성기, 정확성 테스트, 벤치마크 자동화, 결과 집계 및 그래프 출력 기능을 구현·실행하는 데 활용하였다. 측정 결과의 해석과 연구적 판단은 프로젝트 작성자의 검토 대상이다.
+
+본 연구는 실제 교통망을 그대로 재현한 시스템이 아니라 독립 탑승기록과 고정 환승시간을 사용한 단순화 모델에서 알고리즘의 동작 특성을 비교한다.
